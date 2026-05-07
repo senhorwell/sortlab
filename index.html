@@ -1,0 +1,1751 @@
+Claude terminou a resposta
+Você disse: Construa um site que simule as top 20 formas de ordenação, mostrando o código em javascript abaixo e em cima
+a simulação de como funciona o metodo de evolução,…
+
+Communist Sort.mp4
+mp4
+
+Construa um site que simule as top 20 formas de ordenação, mostrando o código em javascript abaixo e em cima a simulação
+de como funciona o metodo de evolução, fazendo sons como de atari para deixar mais interativo.
+
+O código precisa trazer a possibilidade de adicionar novas funções de ordenação
+
+10:03
+Claude respondeu: Agora vou construir o site completo de visualização de algoritmos de ordenação com sons de Atari!
+
+Reading frontend design skill
+Reading frontend design skill
+Agora vou construir o site completo de visualização de algoritmos de ordenação com sons de Atari!
+
+
+Sorting algorithms visualizer with Atari sounds
+Sorting algorithms visualizer with Atari sounds
+
+Sorting algorithms visualizer with Atari sounds
+sort-visualizer.html
+Concluído
+
+Você está sem mensagens gratuitas até 15:00
+Continue trabalhando
+
+
+
+Claude é uma IA e pode cometer erros. Por favor, verifique as respostas.
+Sort visualizer · HTML
+Copiar
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sort Lab — Algoritmos de Ordenação</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0a0a0f;
+            --bg2: #111118;
+            --bg3: #1a1a24;
+            --border: rgba(255, 255, 255, 0.08);
+            --border2: rgba(255, 255, 255, 0.15);
+            --text: #e8e8f0;
+            --muted: #6b6b88;
+            --accent: #7c6af7;
+            --accent2: #4fd6c8;
+            --accent3: #f7a356;
+            --green: #56f7a3;
+            --red: #f75674;
+            --mono: 'Space Mono', monospace;
+            --sans: 'Syne', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .scanline {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1000;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.03) 2px, rgba(0, 0, 0, 0.03) 4px);
+        }
+
+        header {
+            padding: 2rem 2rem 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-family: var(--sans);
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo span {
+            color: var(--accent3);
+            -webkit-text-fill-color: var(--accent3);
+        }
+
+        .header-meta {
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            color: var(--muted);
+            border-left: 1px solid var(--border2);
+            padding-left: 1.5rem;
+        }
+
+        .header-meta b {
+            color: var(--accent2);
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: calc(100vh - 73px);
+        }
+
+        aside {
+            border-right: 1px solid var(--border);
+            padding: 1.5rem 1rem;
+            background: var(--bg2);
+            overflow-y: auto;
+            max-height: calc(100vh - 73px);
+            position: sticky;
+            top: 0;
+        }
+
+        .aside-title {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 1rem;
+        }
+
+        .algo-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .algo-btn {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: var(--sans);
+            font-size: 0.85rem;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s;
+        }
+
+        .algo-btn:hover {
+            background: var(--bg3);
+            color: var(--text);
+        }
+
+        .algo-btn.active {
+            background: rgba(124, 106, 247, 0.15);
+            color: var(--accent);
+            border-left: 2px solid var(--accent);
+        }
+
+        .algo-btn .complexity {
+            margin-left: auto;
+            font-family: var(--mono);
+            font-size: 0.6rem;
+            color: var(--muted);
+        }
+
+        .algo-btn.active .complexity {
+            color: var(--accent);
+        }
+
+        .add-btn {
+            width: 100%;
+            margin-top: 1rem;
+            background: rgba(124, 106, 247, 0.1);
+            border: 1px dashed rgba(124, 106, 247, 0.4);
+            color: var(--accent);
+            padding: 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            transition: all 0.2s;
+        }
+
+        .add-btn:hover {
+            background: rgba(124, 106, 247, 0.2);
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg2);
+        }
+
+        .ctrl-btn {
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            color: var(--text);
+            padding: 0.45rem 1.1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: var(--mono);
+            font-size: 0.75rem;
+            transition: all 0.15s;
+        }
+
+        .ctrl-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .ctrl-btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .ctrl-btn.primary:hover {
+            background: #9080ff;
+        }
+
+        .ctrl-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .ctrl-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ctrl-label {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            color: var(--muted);
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100px;
+            height: 4px;
+            background: var(--border2);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 2rem;
+            padding: 0.6rem 2rem;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            font-family: var(--mono);
+            font-size: 0.7rem;
+        }
+
+        .stat {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .stat-label {
+            color: var(--muted);
+        }
+
+        .stat-val {
+            color: var(--accent2);
+            font-weight: 700;
+            min-width: 50px;
+        }
+
+        .viz-area {
+            flex: 1;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            min-height: 260px;
+        }
+
+        #canvas-wrap {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .code-section {
+            border: 1px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: var(--bg3);
+            padding: 0.5rem 1rem;
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-header .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .dot-r {
+            background: #f75674;
+        }
+
+        .dot-y {
+            background: #f7c856;
+        }
+
+        .dot-g {
+            background: #56f7a3;
+        }
+
+        .code-scroll {
+            background: #0d0d15;
+            overflow: auto;
+            max-height: 240px;
+        }
+
+        pre {
+            padding: 1rem 1.5rem;
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            line-height: 1.7;
+            color: #c8c8e8;
+            white-space: pre;
+        }
+
+        .line {
+            display: block;
+            transition: background 0.1s;
+            border-radius: 2px;
+        }
+
+        .line.highlight {
+            background: rgba(124, 106, 247, 0.2);
+            color: var(--accent2);
+        }
+
+        .kw {
+            color: #c792ea;
+        }
+
+        .fn {
+            color: #82aaff;
+        }
+
+        .str {
+            color: #c3e88d;
+        }
+
+        .num {
+            color: #f78c6c;
+        }
+
+        .cm {
+            color: #546e7a;
+            font-style: italic;
+        }
+
+        .op {
+            color: #89ddff;
+        }
+
+        .sound-toggle {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-left: auto;
+            user-select: none;
+        }
+
+        .sound-toggle input {
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+
+        .sound-toggle:hover {
+            color: var(--text);
+        }
+
+        .algo-name-display {
+            font-size: 1.4rem;
+            font-weight: 800;
+            padding: 1rem 2rem 0;
+            letter-spacing: -0.5px;
+        }
+
+        .algo-desc {
+            padding: 0.3rem 2rem 0.8rem;
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-family: var(--mono);
+            line-height: 1.6;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: 12px;
+            padding: 2rem;
+            width: 600px;
+            max-width: 95vw;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+            font-family: var(--mono);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            border-radius: 6px;
+            color: var(--text);
+            padding: 0.5rem 0.75rem;
+            font-family: var(--mono);
+            font-size: 0.75rem;
+        }
+
+        .form-group textarea {
+            min-height: 180px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 1.5rem;
+            justify-content: flex-end;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: var(--mono);
+            font-size: 0.6rem;
+            background: rgba(79, 214, 200, 0.15);
+            color: var(--accent2);
+            border: 1px solid rgba(79, 214, 200, 0.3);
+            margin-left: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            aside {
+                max-height: 200px;
+                position: relative;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scanline"></div>
+
+    <header>
+        <div class="logo">Sort<span>Lab</span></div>
+        <div class="header-meta">
+            <b>20</b> algoritmos · visualizador interativo · sons atari<br>
+            selecione · ajuste · adicione seus próprios
+        </div>
+        <label class="sound-toggle">
+            <input type="checkbox" id="soundToggle" checked> 🔊 sons
+        </label>
+    </header>
+
+    <div class="main-layout">
+        <aside>
+            <div class="aside-title">Algoritmos</div>
+            <ul class="algo-list" id="algoList"></ul>
+            <button class="add-btn" id="openAddModal">+ adicionar algoritmo</button>
+        </aside>
+
+        <div class="main-content">
+            <div class="algo-name-display" id="algoNameDisplay">Bubble Sort</div>
+            <div class="algo-desc" id="algoDesc"></div>
+
+            <div class="controls-bar">
+                <button class="ctrl-btn primary" id="btnPlay">▶ Executar</button>
+                <button class="ctrl-btn" id="btnStop" disabled>■ Parar</button>
+                <button class="ctrl-btn" id="btnReset">↺ Reset</button>
+                <button class="ctrl-btn" id="btnShuffle">⇄ Embaralhar</button>
+                <div class="ctrl-group">
+                    <span class="ctrl-label">N</span>
+                    <input type="range" id="sizeSlider" min="10" max="100" value="40">
+                    <span class="ctrl-label" id="sizeVal">40</span>
+                </div>
+                <div class="ctrl-group">
+                    <span class="ctrl-label">velocidade</span>
+                    <input type="range" id="speedSlider" min="1" max="100" value="60">
+                </div>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat"><span class="stat-label">comparações</span><span class="stat-val"
+                        id="statComps">0</span></div>
+                <div class="stat"><span class="stat-label">trocas</span><span class="stat-val" id="statSwaps">0</span>
+                </div>
+                <div class="stat"><span class="stat-label">tempo</span><span class="stat-val" id="statTime">0ms</span>
+                </div>
+                <div class="stat"><span class="stat-label">status</span><span class="stat-val" id="statStatus"
+                        style="color:var(--muted)">aguardando</span></div>
+            </div>
+
+            <div class="viz-area">
+                <div id="canvas-wrap">
+                    <canvas id="vizCanvas"></canvas>
+                </div>
+                <div class="code-section">
+                    <div class="code-header">
+                        <div class="dot dot-r"></div>
+                        <div class="dot dot-y"></div>
+                        <div class="dot dot-g"></div>
+                        <span style="margin-left:4px" id="codeFilename">bubble-sort.js</span>
+                    </div>
+                    <div class="code-scroll">
+                        <pre id="codeBlock"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2>// adicionar algoritmo de ordenação</h2>
+            <div class="form-group">
+                <label>nome do algoritmo</label>
+                <input type="text" id="newName" placeholder="ex: Gnome Sort">
+            </div>
+            <div class="form-group">
+                <label>complexidade (big O)</label>
+                <input type="text" id="newComplexity" placeholder="ex: O(n²)">
+            </div>
+            <div class="form-group">
+                <label>descrição curta</label>
+                <input type="text" id="newDesc"
+                    placeholder="ex: Compara pares adjacentes e os move para a posição certa">
+            </div>
+            <div class="form-group">
+                <label>código javascript — função geradora (use yield para animação)</label>
+                <textarea id="newCode" placeholder="// use yield [array.slice(), i, j] para animar
+// arr = array de números, n = tamanho
+function* mySort(arr, n) {
+  let swaps = 0, comps = 0;
+  // seu algoritmo aqui
+  // yield [arr.slice(), i, j, swaps, comps]; // mostra frame
+  return [arr, swaps, comps];
+}"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="ctrl-btn" id="closeModal">cancelar</button>
+                <button class="ctrl-btn primary" id="saveAlgo">salvar algoritmo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioCtx();
+        }
+
+        function playAtariBeep(freq, dur = 0.04, type = 'square') {
+            if (!document.getElementById('soundToggle').checked) return;
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = type;
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+        }
+
+        function noteFromValue(val, max) {
+            const minFreq = 110, maxFreq = 880;
+            return minFreq + (val / max) * (maxFreq - minFreq);
+        }
+
+        function playDone() {
+            if (!document.getElementById('soundToggle').checked) return;
+            initAudio();
+            [523, 659, 784, 1047].forEach((f, i) => {
+                setTimeout(() => playAtariBeep(f, 0.1, 'square'), i * 80);
+            });
+        }
+
+        const ALGORITHMS = [
+            {
+                name: 'Bubble Sort',
+                complexity: 'O(n²)',
+                desc: 'Compara pares adjacentes repetidamente, "borbulhando" elementos maiores para o final.',
+                filename: 'bubble-sort.js',
+                code: `<span class="cm">// Bubble Sort — compara pares adjacentes</span>
+<span class="kw">function</span>* <span class="fn">bubbleSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op"><</span> n <span class="op">-</span> <span class="num">1</span>; i<span class="op">++</span>) {
+    <span class="kw">let</span> swapped <span class="op">=</span> <span class="kw">false</span>;
+    <span class="kw">for</span> (<span class="kw">let</span> j <span class="op">=</span> <span class="num">0</span>; j <span class="op"><</span> n <span class="op">-</span> i <span class="op">-</span> <span class="num">1</span>; j<span class="op">++</span>) {
+      comps<span class="op">++</span>;
+      <span class="kw">if</span> (arr[j] <span class="op">></span> arr[j <span class="op">+</span> <span class="num">1</span>]) {
+        [arr[j], arr[j<span class="op">+</span><span class="num">1</span>]] <span class="op">=</span> [arr[j<span class="op">+</span><span class="num">1</span>], arr[j]];
+        swaps<span class="op">++</span>; swapped <span class="op">=</span> <span class="kw">true</span>;
+      }
+      <span class="kw">yield</span> [arr.slice(), j, j<span class="op">+</span><span class="num">1</span>, swaps, comps];
+    }
+    <span class="kw">if</span> (<span class="op">!</span>swapped) <span class="kw">break</span>;
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    for (let i = 0; i < n - 1; i++) {
+                        let swapped = false;
+                        for (let j = 0; j < n - i - 1; j++) {
+                            comps++;
+                            if (arr[j] > arr[j + 1]) {
+                                [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+                                swaps++; swapped = true;
+                            }
+                            yield [arr.slice(), j, j + 1, swaps, comps];
+                        }
+                        if (!swapped) break;
+                    }
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Selection Sort',
+                complexity: 'O(n²)',
+                desc: 'Seleciona o menor elemento da parte não ordenada e o coloca na posição correta.',
+                filename: 'selection-sort.js',
+                code: `<span class="cm">// Selection Sort — seleciona o mínimo</span>
+<span class="kw">function</span>* <span class="fn">selectionSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op"><</span> n <span class="op">-</span> <span class="num">1</span>; i<span class="op">++</span>) {
+    <span class="kw">let</span> minIdx <span class="op">=</span> i;
+    <span class="kw">for</span> (<span class="kw">let</span> j <span class="op">=</span> i <span class="op">+</span> <span class="num">1</span>; j <span class="op"><</span> n; j<span class="op">++</span>) {
+      comps<span class="op">++</span>;
+      <span class="kw">if</span> (arr[j] <span class="op"><</span> arr[minIdx]) minIdx <span class="op">=</span> j;
+      <span class="kw">yield</span> [arr.slice(), minIdx, j, swaps, comps];
+    }
+    <span class="kw">if</span> (minIdx <span class="op">!==</span> i) {
+      [arr[i], arr[minIdx]] <span class="op">=</span> [arr[minIdx], arr[i]];
+      swaps<span class="op">++</span>;
+    }
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    for (let i = 0; i < n - 1; i++) {
+                        let minIdx = i;
+                        for (let j = i + 1; j < n; j++) {
+                            comps++;
+                            if (arr[j] < arr[minIdx]) minIdx = j;
+                            yield [arr.slice(), minIdx, j, swaps, comps];
+                        }
+                        if (minIdx !== i) { [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]]; swaps++; }
+                    }
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Insertion Sort',
+                complexity: 'O(n²)',
+                desc: 'Constrói a lista ordenada um elemento por vez, inserindo cada um na posição correta.',
+                filename: 'insertion-sort.js',
+                code: `<span class="cm">// Insertion Sort — insere na posição certa</span>
+<span class="kw">function</span>* <span class="fn">insertionSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">1</span>; i <span class="op"><</span> n; i<span class="op">++</span>) {
+    <span class="kw">let</span> key <span class="op">=</span> arr[i], j <span class="op">=</span> i <span class="op">-</span> <span class="num">1</span>;
+    <span class="kw">while</span> (j <span class="op">>=</span> <span class="num">0</span> <span class="op">&&</span> arr[j] <span class="op">></span> key) {
+      comps<span class="op">++</span>; arr[j<span class="op">+</span><span class="num">1</span>] <span class="op">=</span> arr[j]; swaps<span class="op">++</span>;
+      <span class="kw">yield</span> [arr.slice(), j, j<span class="op">+</span><span class="num">1</span>, swaps, comps];
+      j<span class="op">--</span>;
+    }
+    arr[j<span class="op">+</span><span class="num">1</span>] <span class="op">=</span> key;
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    for (let i = 1; i < n; i++) {
+                        let key = arr[i], j = i - 1;
+                        while (j >= 0 && arr[j] > key) {
+                            comps++; arr[j + 1] = arr[j]; swaps++;
+                            yield [arr.slice(), j, j + 1, swaps, comps];
+                            j--;
+                        }
+                        arr[j + 1] = key;
+                    }
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Quick Sort',
+                complexity: 'O(n log n)',
+                desc: 'Divide o array em torno de um pivô, recursivamente ordenando as partições.',
+                filename: 'quick-sort.js',
+                code: `<span class="cm">// Quick Sort — divide & conquista com pivô</span>
+<span class="kw">function</span>* <span class="fn">quickSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">function</span>* <span class="fn">partition</span>(lo, hi) {
+    <span class="kw">let</span> pivot <span class="op">=</span> arr[hi], i <span class="op">=</span> lo <span class="op">-</span> <span class="num">1</span>;
+    <span class="kw">for</span> (<span class="kw">let</span> j <span class="op">=</span> lo; j <span class="op"><</span> hi; j<span class="op">++</span>) {
+      comps<span class="op">++</span>;
+      <span class="kw">if</span> (arr[j] <span class="op"><=</span> pivot) {
+        i<span class="op">++</span>; [arr[i], arr[j]] <span class="op">=</span> [arr[j], arr[i]]; swaps<span class="op">++</span>;
+      }
+      <span class="kw">yield</span> [arr.slice(), i, j, swaps, comps];
+    }
+    [arr[i<span class="op">+</span><span class="num">1</span>], arr[hi]] <span class="op">=</span> [arr[hi], arr[i<span class="op">+</span><span class="num">1</span>]]; swaps<span class="op">++</span>;
+    <span class="kw">yield</span> [arr.slice(), i<span class="op">+</span><span class="num">1</span>, hi, swaps, comps];
+    <span class="kw">return</span> i <span class="op">+</span> <span class="num">1</span>;
+  }
+  <span class="kw">function</span>* <span class="fn">qs</span>(lo, hi) {
+    <span class="kw">if</span> (lo <span class="op"><</span> hi) {
+      <span class="kw">let</span> p <span class="op">=</span> <span class="kw">yield</span>* <span class="fn">partition</span>(lo, hi);
+      <span class="kw">yield</span>* <span class="fn">qs</span>(lo, p<span class="op">-</span><span class="num">1</span>); <span class="kw">yield</span>* <span class="fn">qs</span>(p<span class="op">+</span><span class="num">1</span>, hi);
+    }
+  }
+  <span class="kw">yield</span>* <span class="fn">qs</span>(<span class="num">0</span>, n<span class="op">-</span><span class="num">1</span>);
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    function* partition(lo, hi) {
+                        let pivot = arr[hi], i = lo - 1;
+                        for (let j = lo; j < hi; j++) {
+                            comps++;
+                            if (arr[j] <= pivot) { i++;[arr[i], arr[j]] = [arr[j], arr[i]]; swaps++; }
+                            yield [arr.slice(), i, j, swaps, comps];
+                        }
+                        [arr[i + 1], arr[hi]] = [arr[hi], arr[i + 1]]; swaps++;
+                        yield [arr.slice(), i + 1, hi, swaps, comps];
+                        return i + 1;
+                    }
+                    function* qs(lo, hi) {
+                        if (lo < hi) {
+                            let p = yield* partition(lo, hi);
+                            yield* qs(lo, p - 1); yield* qs(p + 1, hi);
+                        }
+                    }
+                    yield* qs(0, n - 1);
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Merge Sort',
+                complexity: 'O(n log n)',
+                desc: 'Divide o array ao meio, ordena cada parte e as une — estável e eficiente.',
+                filename: 'merge-sort.js',
+                code: `<span class="cm">// Merge Sort — divide, ordena e funde</span>
+<span class="kw">function</span>* <span class="fn">mergeSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">function</span>* <span class="fn">ms</span>(lo, hi) {
+    <span class="kw">if</span> (lo <span class="op">>=</span> hi) <span class="kw">return</span>;
+    <span class="kw">let</span> mid <span class="op">=</span> (lo <span class="op">+</span> hi) <span class="op">>></span> <span class="num">1</span>;
+    <span class="kw">yield</span>* <span class="fn">ms</span>(lo, mid); <span class="kw">yield</span>* <span class="fn">ms</span>(mid<span class="op">+</span><span class="num">1</span>, hi);
+    <span class="kw">let</span> left <span class="op">=</span> arr.slice(lo, mid<span class="op">+</span><span class="num">1</span>);
+    <span class="kw">let</span> right <span class="op">=</span> arr.slice(mid<span class="op">+</span><span class="num">1</span>, hi<span class="op">+</span><span class="num">1</span>);
+    <span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>, j <span class="op">=</span> <span class="num">0</span>, k <span class="op">=</span> lo;
+    <span class="kw">while</span> (i <span class="op"><</span> left.length <span class="op">&&</span> j <span class="op"><</span> right.length) {
+      comps<span class="op">++</span>;
+      arr[k<span class="op">++</span>] <span class="op">=</span> left[i] <span class="op"><=</span> right[j] <span class="op">?</span> left[i<span class="op">++</span>] <span class="op">:</span> right[j<span class="op">++</span>];
+      swaps<span class="op">++</span>; <span class="kw">yield</span> [arr.slice(), k<span class="op">-</span><span class="num">1</span>, k, swaps, comps];
+    }
+    <span class="kw">while</span> (i <span class="op"><</span> left.length) arr[k<span class="op">++</span>] <span class="op">=</span> left[i<span class="op">++</span>];
+    <span class="kw">while</span> (j <span class="op"><</span> right.length) arr[k<span class="op">++</span>] <span class="op">=</span> right[j<span class="op">++</span>];
+  }
+  <span class="kw">yield</span>* <span class="fn">ms</span>(<span class="num">0</span>, n<span class="op">-</span><span class="num">1</span>);
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    function* ms(lo, hi) {
+                        if (lo >= hi) return;
+                        let mid = (lo + hi) >> 1;
+                        yield* ms(lo, mid); yield* ms(mid + 1, hi);
+                        let left = arr.slice(lo, mid + 1), right = arr.slice(mid + 1, hi + 1);
+                        let i = 0, j = 0, k = lo;
+                        while (i < left.length && j < right.length) {
+                            comps++; arr[k++] = left[i] <= right[j] ? left[i++] : right[j++]; swaps++;
+                            yield [arr.slice(), k - 1, k, swaps, comps];
+                        }
+                        while (i < left.length) arr[k++] = left[i++];
+                        while (j < right.length) arr[k++] = right[j++];
+                    }
+                    yield* ms(0, n - 1);
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Heap Sort',
+                complexity: 'O(n log n)',
+                desc: 'Usa uma heap binária para extrair o máximo repetidamente, ordenando in-place.',
+                filename: 'heap-sort.js',
+                code: `<span class="cm">// Heap Sort — árvore heap binária</span>
+<span class="kw">function</span>* <span class="fn">heapSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">function</span>* <span class="fn">heapify</span>(n, i) {
+    <span class="kw">let</span> largest <span class="op">=</span> i, l <span class="op">=</span> <span class="num">2</span><span class="op">*</span>i<span class="op">+</span><span class="num">1</span>, r <span class="op">=</span> <span class="num">2</span><span class="op">*</span>i<span class="op">+</span><span class="num">2</span>;
+    comps<span class="op">++</span>; <span class="kw">if</span> (l <span class="op"><</span> n <span class="op">&&</span> arr[l] <span class="op">></span> arr[largest]) largest <span class="op">=</span> l;
+    comps<span class="op">++</span>; <span class="kw">if</span> (r <span class="op"><</span> n <span class="op">&&</span> arr[r] <span class="op">></span> arr[largest]) largest <span class="op">=</span> r;
+    <span class="kw">if</span> (largest <span class="op">!==</span> i) {
+      [arr[i], arr[largest]] <span class="op">=</span> [arr[largest], arr[i]]; swaps<span class="op">++</span>;
+      <span class="kw">yield</span> [arr.slice(), i, largest, swaps, comps];
+      <span class="kw">yield</span>* <span class="fn">heapify</span>(n, largest);
+    }
+  }
+  <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> Math.floor(n<span class="op">/</span><span class="num">2</span>)<span class="op">-</span><span class="num">1</span>; i <span class="op">>=</span> <span class="num">0</span>; i<span class="op">--</span>) <span class="kw">yield</span>* <span class="fn">heapify</span>(n, i);
+  <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> n<span class="op">-</span><span class="num">1</span>; i <span class="op">></span> <span class="num">0</span>; i<span class="op">--</span>) {
+    [arr[<span class="num">0</span>], arr[i]] <span class="op">=</span> [arr[i], arr[<span class="num">0</span>]]; swaps<span class="op">++</span>;
+    <span class="kw">yield</span>* <span class="fn">heapify</span>(i, <span class="num">0</span>);
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    function* heapify(sz, i) {
+                        let largest = i, l = 2 * i + 1, r = 2 * i + 2;
+                        comps++; if (l < sz && arr[l] > arr[largest]) largest = l;
+                        comps++; if (r < sz && arr[r] > arr[largest]) largest = r;
+                        if (largest !== i) {
+                            [arr[i], arr[largest]] = [arr[largest], arr[i]]; swaps++;
+                            yield [arr.slice(), i, largest, swaps, comps];
+                            yield* heapify(sz, largest);
+                        }
+                    }
+                    for (let i = Math.floor(n / 2) - 1; i >= 0; i--) yield* heapify(n, i);
+                    for (let i = n - 1; i > 0; i--) {
+                        [arr[0], arr[i]] = [arr[i], arr[0]]; swaps++;
+                        yield* heapify(i, 0);
+                    }
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Shell Sort',
+                complexity: 'O(n log² n)',
+                desc: 'Variante do Insertion Sort que compara elementos com gaps decrescentes.',
+                filename: 'shell-sort.js',
+                code: `<span class="cm">// Shell Sort — insertion com gaps</span>
+<span class="kw">function</span>* <span class="fn">shellSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">let</span> gap <span class="op">=</span> Math.floor(n <span class="op">/</span> <span class="num">2</span>);
+  <span class="kw">while</span> (gap <span class="op">></span> <span class="num">0</span>) {
+    <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> gap; i <span class="op"><</span> n; i<span class="op">++</span>) {
+      <span class="kw">let</span> temp <span class="op">=</span> arr[i], j <span class="op">=</span> i;
+      <span class="kw">while</span> (j <span class="op">>=</span> gap <span class="op">&&</span> arr[j<span class="op">-</span>gap] <span class="op">></span> temp) {
+        comps<span class="op">++</span>; arr[j] <span class="op">=</span> arr[j<span class="op">-</span>gap]; swaps<span class="op">++</span>;
+        <span class="kw">yield</span> [arr.slice(), j, j<span class="op">-</span>gap, swaps, comps]; j <span class="op">-=</span> gap;
+      }
+      arr[j] <span class="op">=</span> temp;
+    }
+    gap <span class="op">=</span> Math.floor(gap <span class="op">/</span> <span class="num">2</span>);
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    let gap = Math.floor(n / 2);
+                    while (gap > 0) {
+                        for (let i = gap; i < n; i++) {
+                            let temp = arr[i], j = i;
+                            while (j >= gap && arr[j - gap] > temp) {
+                                comps++; arr[j] = arr[j - gap]; swaps++;
+                                yield [arr.slice(), j, j - gap, swaps, comps]; j -= gap;
+                            }
+                            arr[j] = temp;
+                        }
+                        gap = Math.floor(gap / 2);
+                    }
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Counting Sort',
+                complexity: 'O(n + k)',
+                desc: 'Conta a frequência de cada valor e reconstrói o array — não-comparativo.',
+                filename: 'counting-sort.js',
+                code: `<span class="cm">// Counting Sort — contagem de frequências</span>
+<span class="kw">function</span>* <span class="fn">countingSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">let</span> max <span class="op">=</span> Math.max(...arr);
+  <span class="kw">let</span> count <span class="op">=</span> <span class="kw">new</span> Array(max <span class="op">+</span> <span class="num">1</span>).fill(<span class="num">0</span>);
+  <span class="kw">for</span> (<span class="kw">let</span> v <span class="kw">of</span> arr) count[v]<span class="op">++</span>;
+  <span class="kw">let</span> k <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op"><=</span> max; i<span class="op">++</span>) {
+    <span class="kw">while</span> (count[i]<span class="op">--</span> <span class="op">></span> <span class="num">0</span>) {
+      arr[k<span class="op">++</span>] <span class="op">=</span> i; swaps<span class="op">++</span>;
+      <span class="kw">yield</span> [arr.slice(), k<span class="op">-</span><span class="num">1</span>, k, swaps, comps];
+    }
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    let max = Math.max(...arr);
+                    let count = new Array(max + 1).fill(0);
+                    for (let v of arr) count[v]++;
+                    let k = 0;
+                    for (let i = 0; i <= max; i++) {
+                        while (count[i]-- > 0) {
+                            arr[k++] = i; swaps++;
+                            yield [arr.slice(), k - 1, k, swaps, comps];
+                        }
+                    }
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Radix Sort',
+                complexity: 'O(nk)',
+                desc: 'Ordena por dígito — do menos significativo ao mais significativo.',
+                filename: 'radix-sort.js',
+                code: `<span class="cm">// Radix Sort — por dígito (LSD)</span>
+<span class="kw">function</span>* <span class="fn">radixSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">let</span> max <span class="op">=</span> Math.max(...arr);
+  <span class="kw">for</span> (<span class="kw">let</span> exp <span class="op">=</span> <span class="num">1</span>; Math.floor(max <span class="op">/</span> exp) <span class="op">></span> <span class="num">0</span>; exp <span class="op">*=</span> <span class="num">10</span>) {
+    <span class="kw">let</span> output <span class="op">=</span> <span class="kw">new</span> Array(n), count <span class="op">=</span> <span class="kw">new</span> Array(<span class="num">10</span>).fill(<span class="num">0</span>);
+    <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op"><</span> n; i<span class="op">++</span>) count[Math.floor(arr[i]<span class="op">/</span>exp)<span class="op">%</span><span class="num">10</span>]<span class="op">++</span>;
+    <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">1</span>; i <span class="op"><</span> <span class="num">10</span>; i<span class="op">++</span>) count[i] <span class="op">+=</span> count[i<span class="op">-</span><span class="num">1</span>];
+    <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> n<span class="op">-</span><span class="num">1</span>; i <span class="op">>=</span> <span class="num">0</span>; i<span class="op">--</span>)
+      output[<span class="op">--</span>count[Math.floor(arr[i]<span class="op">/</span>exp)<span class="op">%</span><span class="num">10</span>]] <span class="op">=</span> arr[i];
+    <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op"><</span> n; i<span class="op">++</span>) {
+      arr[i] <span class="op">=</span> output[i]; swaps<span class="op">++</span>;
+      <span class="kw">yield</span> [arr.slice(), i, i, swaps, comps];
+    }
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    let max = Math.max(...arr);
+                    for (let exp = 1; Math.floor(max / exp) > 0; exp *= 10) {
+                        let output = new Array(n), count = new Array(10).fill(0);
+                        for (let i = 0; i < n; i++) count[Math.floor(arr[i] / exp) % 10]++;
+                        for (let i = 1; i < 10; i++) count[i] += count[i - 1];
+                        for (let i = n - 1; i >= 0; i--) output[--count[Math.floor(arr[i] / exp) % 10]] = arr[i];
+                        for (let i = 0; i < n; i++) {
+                            arr[i] = output[i]; swaps++;
+                            yield [arr.slice(), i, i, swaps, comps];
+                        }
+                    }
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Cocktail Sort',
+                complexity: 'O(n²)',
+                desc: 'Bubble Sort bidirecional — passa nos dois sentidos a cada iteração.',
+                filename: 'cocktail-sort.js',
+                code: `<span class="cm">// Cocktail Sort — bubble bidirecional</span>
+<span class="kw">function</span>* <span class="fn">cocktailSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">let</span> lo <span class="op">=</span> <span class="num">0</span>, hi <span class="op">=</span> n <span class="op">-</span> <span class="num">1</span>;
+  <span class="kw">while</span> (lo <span class="op"><</span> hi) {
+    <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> lo; i <span class="op"><</span> hi; i<span class="op">++</span>) {
+      comps<span class="op">++</span>; <span class="kw">if</span> (arr[i] <span class="op">></span> arr[i<span class="op">+</span><span class="num">1</span>]) {
+        [arr[i], arr[i<span class="op">+</span><span class="num">1</span>]] <span class="op">=</span> [arr[i<span class="op">+</span><span class="num">1</span>], arr[i]]; swaps<span class="op">++</span>;
+      } <span class="kw">yield</span> [arr.slice(), i, i<span class="op">+</span><span class="num">1</span>, swaps, comps];
+    } hi<span class="op">--</span>;
+    <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> hi; i <span class="op">></span> lo; i<span class="op">--</span>) {
+      comps<span class="op">++</span>; <span class="kw">if</span> (arr[i] <span class="op"><</span> arr[i<span class="op">-</span><span class="num">1</span>]) {
+        [arr[i], arr[i<span class="op">-</span><span class="num">1</span>]] <span class="op">=</span> [arr[i<span class="op">-</span><span class="num">1</span>], arr[i]]; swaps<span class="op">++</span>;
+      } <span class="kw">yield</span> [arr.slice(), i, i<span class="op">-</span><span class="num">1</span>, swaps, comps];
+    } lo<span class="op">++</span>;
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    let lo = 0, hi = n - 1;
+                    while (lo < hi) {
+                        for (let i = lo; i < hi; i++) {
+                            comps++; if (arr[i] > arr[i + 1]) { [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]]; swaps++; }
+                            yield [arr.slice(), i, i + 1, swaps, comps];
+                        } hi--;
+                        for (let i = hi; i > lo; i--) {
+                            comps++; if (arr[i] < arr[i - 1]) { [arr[i], arr[i - 1]] = [arr[i - 1], arr[i]]; swaps++; }
+                            yield [arr.slice(), i, i - 1, swaps, comps];
+                        } lo++;
+                    }
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Gnome Sort',
+                complexity: 'O(n²)',
+                desc: 'Simples como um gnomo: avança se ok, recua e troca se necessário.',
+                filename: 'gnome-sort.js',
+                code: `<span class="cm">// Gnome Sort — o algoritmo do gnomo de jardim</span>
+<span class="kw">function</span>* <span class="fn">gnomeSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>, i <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">while</span> (i <span class="op"><</span> n) {
+    comps<span class="op">++</span>;
+    <span class="kw">if</span> (i <span class="op">===</span> <span class="num">0</span> <span class="op">||</span> arr[i] <span class="op">>=</span> arr[i<span class="op">-</span><span class="num">1</span>]) i<span class="op">++</span>;
+    <span class="kw">else</span> {
+      [arr[i], arr[i<span class="op">-</span><span class="num">1</span>]] <span class="op">=</span> [arr[i<span class="op">-</span><span class="num">1</span>], arr[i]]; swaps<span class="op">++</span>; i<span class="op">--</span>;
+    }
+    <span class="kw">yield</span> [arr.slice(), i, i<span class="op">-</span><span class="num">1</span>, swaps, comps];
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0, i = 0;
+                    while (i < n) {
+                        comps++;
+                        if (i === 0 || arr[i] >= arr[i - 1]) i++;
+                        else { [arr[i], arr[i - 1]] = [arr[i - 1], arr[i]]; swaps++; i--; }
+                        yield [arr.slice(), i, i - 1, swaps, comps];
+                    }
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Comb Sort',
+                complexity: 'O(n log n)',
+                desc: 'Melhoria do Bubble Sort com gaps maiores iniciais, reduzindo por fator 1.3.',
+                filename: 'comb-sort.js',
+                code: `<span class="cm">// Comb Sort — gap shrinking</span>
+<span class="kw">function</span>* <span class="fn">combSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">let</span> gap <span class="op">=</span> n; <span class="kw">const</span> shrink <span class="op">=</span> <span class="num">1.3</span>; <span class="kw">let</span> sorted <span class="op">=</span> <span class="kw">false</span>;
+  <span class="kw">while</span> (<span class="op">!</span>sorted) {
+    gap <span class="op">=</span> Math.floor(gap <span class="op">/</span> shrink);
+    <span class="kw">if</span> (gap <span class="op"><=</span> <span class="num">1</span>) { gap <span class="op">=</span> <span class="num">1</span>; sorted <span class="op">=</span> <span class="kw">true</span>; }
+    <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op">+</span> gap <span class="op"><</span> n; i<span class="op">++</span>) {
+      comps<span class="op">++</span>;
+      <span class="kw">if</span> (arr[i] <span class="op">></span> arr[i<span class="op">+</span>gap]) {
+        [arr[i], arr[i<span class="op">+</span>gap]] <span class="op">=</span> [arr[i<span class="op">+</span>gap], arr[i]]; swaps<span class="op">++</span>; sorted <span class="op">=</span> <span class="kw">false</span>;
+      }
+      <span class="kw">yield</span> [arr.slice(), i, i<span class="op">+</span>gap, swaps, comps];
+    }
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    let gap = n; const shrink = 1.3; let sorted = false;
+                    while (!sorted) {
+                        gap = Math.floor(gap / shrink);
+                        if (gap <= 1) { gap = 1; sorted = true; }
+                        for (let i = 0; i + gap < n; i++) {
+                            comps++;
+                            if (arr[i] > arr[i + gap]) { [arr[i], arr[i + gap]] = [arr[i + gap], arr[i]]; swaps++; sorted = false; }
+                            yield [arr.slice(), i, i + gap, swaps, comps];
+                        }
+                    }
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Tim Sort',
+                complexity: 'O(n log n)',
+                desc: 'Híbrido Merge+Insertion usado em Python e Java. Altamente otimizado.',
+                filename: 'tim-sort.js',
+                code: `<span class="cm">// Tim Sort — híbrido merge + insertion (RUN=8)</span>
+<span class="kw">function</span>* <span class="fn">timSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">const</span> RUN <span class="op">=</span> <span class="num">8</span>;
+  <span class="cm">// insertion sort para cada run</span>
+  <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op"><</span> n; i <span class="op">+=</span> RUN) {
+    <span class="kw">for</span> (<span class="kw">let</span> j <span class="op">=</span> i<span class="op">+</span><span class="num">1</span>; j <span class="op"><</span> Math.min(i<span class="op">+</span>RUN, n); j<span class="op">++</span>) {
+      <span class="kw">let</span> k <span class="op">=</span> arr[j], m <span class="op">=</span> j<span class="op">-</span><span class="num">1</span>;
+      <span class="kw">while</span> (m <span class="op">>=</span> i <span class="op">&&</span> arr[m] <span class="op">></span> k) {
+        comps<span class="op">++</span>; arr[m<span class="op">+</span><span class="num">1</span>] <span class="op">=</span> arr[m]; swaps<span class="op">++</span>;
+        <span class="kw">yield</span> [arr.slice(), m, m<span class="op">+</span><span class="num">1</span>, swaps, comps]; m<span class="op">--</span>;
+      }
+      arr[m<span class="op">+</span><span class="num">1</span>] <span class="op">=</span> k;
+    }
+  }
+  <span class="cm">// merge dos runs</span>
+  <span class="kw">for</span> (<span class="kw">let</span> sz <span class="op">=</span> RUN; sz <span class="op"><</span> n; sz <span class="op">=</span> <span class="num">2</span><span class="op">*</span>sz) {
+    <span class="kw">for</span> (<span class="kw">let</span> lo <span class="op">=</span> <span class="num">0</span>; lo <span class="op"><</span> n; lo <span class="op">+=</span> <span class="num">2</span><span class="op">*</span>sz) {
+      <span class="kw">let</span> mid <span class="op">=</span> Math.min(lo<span class="op">+</span>sz<span class="op">-</span><span class="num">1</span>, n<span class="op">-</span><span class="num">1</span>);
+      <span class="kw">let</span> hi <span class="op">=</span> Math.min(lo<span class="op">+</span><span class="num">2</span><span class="op">*</span>sz<span class="op">-</span><span class="num">1</span>, n<span class="op">-</span><span class="num">1</span>);
+      <span class="kw">let</span> left <span class="op">=</span> arr.slice(lo, mid<span class="op">+</span><span class="num">1</span>), right <span class="op">=</span> arr.slice(mid<span class="op">+</span><span class="num">1</span>, hi<span class="op">+</span><span class="num">1</span>);
+      <span class="kw">let</span> a<span class="op">=</span><span class="num">0</span>, b<span class="op">=</span><span class="num">0</span>, k<span class="op">=</span>lo;
+      <span class="kw">while</span>(a<span class="op"><</span>left.length <span class="op">&&</span> b<span class="op"><</span>right.length) {
+        comps<span class="op">++</span>; arr[k<span class="op">++</span>] <span class="op">=</span> left[a]<span class="op"><=</span>right[b] <span class="op">?</span> left[a<span class="op">++</span>] <span class="op">:</span> right[b<span class="op">++</span>];
+        swaps<span class="op">++</span>; <span class="kw">yield</span> [arr.slice(), k<span class="op">-</span><span class="num">1</span>, k, swaps, comps];
+      }
+      <span class="kw">while</span>(a<span class="op"><</span>left.length) arr[k<span class="op">++</span>]=left[a<span class="op">++</span>];
+      <span class="kw">while</span>(b<span class="op"><</span>right.length) arr[k<span class="op">++</span>]=right[b<span class="op">++</span>];
+    }
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    const RUN = 8;
+                    for (let i = 0; i < n; i += RUN) {
+                        for (let j = i + 1; j < Math.min(i + RUN, n); j++) {
+                            let k = arr[j], m = j - 1;
+                            while (m >= i && arr[m] > k) {
+                                comps++; arr[m + 1] = arr[m]; swaps++;
+                                yield [arr.slice(), m, m + 1, swaps, comps]; m--;
+                            }
+                            arr[m + 1] = k;
+                        }
+                    }
+                    for (let sz = RUN; sz < n; sz = 2 * sz) {
+                        for (let lo = 0; lo < n; lo += 2 * sz) {
+                            let mid = Math.min(lo + sz - 1, n - 1), hi = Math.min(lo + 2 * sz - 1, n - 1);
+                            let left = arr.slice(lo, mid + 1), right = arr.slice(mid + 1, hi + 1);
+                            let a = 0, b = 0, k = lo;
+                            while (a < left.length && b < right.length) {
+                                comps++; arr[k++] = left[a] <= right[b] ? left[a++] : right[b++];
+                                swaps++; yield [arr.slice(), k - 1, k, swaps, comps];
+                            }
+                            while (a < left.length) arr[k++] = left[a++];
+                            while (b < right.length) arr[k++] = right[b++];
+                        }
+                    }
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Odd-Even Sort',
+                complexity: 'O(n²)',
+                desc: 'Paralelo ao Bubble Sort — alterna comparações de índices pares e ímpares.',
+                filename: 'odd-even-sort.js',
+                code: `<span class="cm">// Odd-Even Sort — comparações alternadas</span>
+<span class="kw">function</span>* <span class="fn">oddEvenSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>, sorted <span class="op">=</span> <span class="kw">false</span>;
+  <span class="kw">while</span> (<span class="op">!</span>sorted) {
+    sorted <span class="op">=</span> <span class="kw">true</span>;
+    <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">1</span>; i <span class="op"><</span> n<span class="op">-</span><span class="num">1</span>; i <span class="op">+=</span> <span class="num">2</span>) {
+      comps<span class="op">++</span>; <span class="kw">if</span>(arr[i]<span class="op">></span>arr[i<span class="op">+</span><span class="num">1</span>]) {
+        [arr[i],arr[i<span class="op">+</span><span class="num">1</span>]]<span class="op">=</span>[arr[i<span class="op">+</span><span class="num">1</span>],arr[i]]; swaps<span class="op">++</span>; sorted<span class="op">=</span><span class="kw">false</span>;
+      } <span class="kw">yield</span> [arr.slice(),i,i<span class="op">+</span><span class="num">1</span>,swaps,comps];
+    }
+    <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op"><</span> n<span class="op">-</span><span class="num">1</span>; i <span class="op">+=</span> <span class="num">2</span>) {
+      comps<span class="op">++</span>; <span class="kw">if</span>(arr[i]<span class="op">></span>arr[i<span class="op">+</span><span class="num">1</span>]) {
+        [arr[i],arr[i<span class="op">+</span><span class="num">1</span>]]<span class="op">=</span>[arr[i<span class="op">+</span><span class="num">1</span>],arr[i]]; swaps<span class="op">++</span>; sorted<span class="op">=</span><span class="kw">false</span>;
+      } <span class="kw">yield</span> [arr.slice(),i,i<span class="op">+</span><span class="num">1</span>,swaps,comps];
+    }
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0, sorted = false;
+                    while (!sorted) {
+                        sorted = true;
+                        for (let i = 1; i < n - 1; i += 2) {
+                            comps++; if (arr[i] > arr[i + 1]) { [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]]; swaps++; sorted = false; }
+                            yield [arr.slice(), i, i + 1, swaps, comps];
+                        }
+                        for (let i = 0; i < n - 1; i += 2) {
+                            comps++; if (arr[i] > arr[i + 1]) { [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]]; swaps++; sorted = false; }
+                            yield [arr.slice(), i, i + 1, swaps, comps];
+                        }
+                    }
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Cycle Sort',
+                complexity: 'O(n²)',
+                desc: 'Minimiza o número de escritas na memória — ideal para memória flash.',
+                filename: 'cycle-sort.js',
+                code: `<span class="cm">// Cycle Sort — mínimas escritas na memória</span>
+<span class="kw">function</span>* <span class="fn">cycleSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> cs <span class="op">=</span> <span class="num">0</span>; cs <span class="op"><</span> n<span class="op">-</span><span class="num">1</span>; cs<span class="op">++</span>) {
+    <span class="kw">let</span> item <span class="op">=</span> arr[cs], pos <span class="op">=</span> cs;
+    <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> cs<span class="op">+</span><span class="num">1</span>; i <span class="op"><</span> n; i<span class="op">++</span>) { comps<span class="op">++</span>; <span class="kw">if</span>(arr[i]<span class="op"><</span>item) pos<span class="op">++</span>; }
+    <span class="kw">if</span>(pos<span class="op">===</span>cs) <span class="kw">continue</span>;
+    <span class="kw">while</span>(arr[pos]<span class="op">===</span>item) pos<span class="op">++</span>;
+    [arr[pos],item] <span class="op">=</span> [item,arr[pos]]; swaps<span class="op">++</span>;
+    <span class="kw">yield</span> [arr.slice(), cs, pos, swaps, comps];
+    <span class="kw">while</span>(pos<span class="op">!==</span>cs) {
+      pos <span class="op">=</span> cs;
+      <span class="kw">for</span>(<span class="kw">let</span> i<span class="op">=</span>cs<span class="op">+</span><span class="num">1</span>;i<span class="op"><</span>n;i<span class="op">++</span>) { comps<span class="op">++</span>; <span class="kw">if</span>(arr[i]<span class="op"><</span>item) pos<span class="op">++</span>; }
+      <span class="kw">while</span>(arr[pos]<span class="op">===</span>item) pos<span class="op">++</span>;
+      [arr[pos],item] <span class="op">=</span> [item,arr[pos]]; swaps<span class="op">++</span>;
+      <span class="kw">yield</span> [arr.slice(), cs, pos, swaps, comps];
+    }
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    for (let cs = 0; cs < n - 1; cs++) {
+                        let item = arr[cs], pos = cs;
+                        for (let i = cs + 1; i < n; i++) { comps++; if (arr[i] < item) pos++; }
+                        if (pos === cs) continue;
+                        while (arr[pos] === item) pos++;
+                        [arr[pos], item] = [item, arr[pos]]; swaps++;
+                        yield [arr.slice(), cs, pos, swaps, comps];
+                        while (pos !== cs) {
+                            pos = cs;
+                            for (let i = cs + 1; i < n; i++) { comps++; if (arr[i] < item) pos++; }
+                            while (arr[pos] === item) pos++;
+                            [arr[pos], item] = [item, arr[pos]]; swaps++;
+                            yield [arr.slice(), cs, pos, swaps, comps];
+                        }
+                    }
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Pancake Sort',
+                complexity: 'O(n²)',
+                desc: 'Ordena invertendo prefixos do array — como virar pilhas de panquecas!',
+                filename: 'pancake-sort.js',
+                code: `<span class="cm">// Pancake Sort — inverte prefixos</span>
+<span class="kw">function</span>* <span class="fn">pancakeSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">function</span>* <span class="fn">flip</span>(k) {
+    <span class="kw">let</span> lo <span class="op">=</span> <span class="num">0</span>, hi <span class="op">=</span> k;
+    <span class="kw">while</span>(lo <span class="op"><</span> hi) {
+      [arr[lo],arr[hi]] <span class="op">=</span> [arr[hi],arr[lo]]; swaps<span class="op">++</span>;
+      <span class="kw">yield</span> [arr.slice(), lo, hi, swaps, comps]; lo<span class="op">++</span>; hi<span class="op">--</span>;
+    }
+  }
+  <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> n<span class="op">-</span><span class="num">1</span>; i <span class="op">></span> <span class="num">0</span>; i<span class="op">--</span>) {
+    <span class="kw">let</span> mi <span class="op">=</span> i;
+    <span class="kw">for</span> (<span class="kw">let</span> j <span class="op">=</span> <span class="num">0</span>; j <span class="op"><</span> i; j<span class="op">++</span>) { comps<span class="op">++</span>; <span class="kw">if</span>(arr[j]<span class="op">></span>arr[mi]) mi<span class="op">=</span>j; }
+    <span class="kw">if</span>(mi <span class="op">!==</span> i) {
+      <span class="kw">if</span>(mi <span class="op">!==</span> <span class="num">0</span>) <span class="kw">yield</span>* <span class="fn">flip</span>(mi);
+      <span class="kw">yield</span>* <span class="fn">flip</span>(i);
+    }
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    function* flip(k) {
+                        let lo = 0, hi = k;
+                        while (lo < hi) { [arr[lo], arr[hi]] = [arr[hi], arr[lo]]; swaps++; yield [arr.slice(), lo, hi, swaps, comps]; lo++; hi--; }
+                    }
+                    for (let i = n - 1; i > 0; i--) {
+                        let mi = i;
+                        for (let j = 0; j < i; j++) { comps++; if (arr[j] > arr[mi]) mi = j; }
+                        if (mi !== i) { if (mi !== 0) yield* flip(mi); yield* flip(i); }
+                    }
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Stooge Sort',
+                complexity: 'O(n^2.7)',
+                desc: 'Recursivo e ineficiente — ordena 2/3 iniciais, 2/3 finais, e novamente os iniciais.',
+                filename: 'stooge-sort.js',
+                code: `<span class="cm">// Stooge Sort — recursivo nos 2/3</span>
+<span class="kw">function</span>* <span class="fn">stoogeSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">function</span>* <span class="fn">ss</span>(lo, hi) {
+    <span class="kw">if</span> (lo <span class="op">>=</span> hi) <span class="kw">return</span>;
+    comps<span class="op">++</span>;
+    <span class="kw">if</span> (arr[lo] <span class="op">></span> arr[hi]) {
+      [arr[lo], arr[hi]] <span class="op">=</span> [arr[hi], arr[lo]]; swaps<span class="op">++</span>;
+      <span class="kw">yield</span> [arr.slice(), lo, hi, swaps, comps];
+    }
+    <span class="kw">if</span> (hi <span class="op">-</span> lo <span class="op">+</span> <span class="num">1</span> <span class="op">></span> <span class="num">2</span>) {
+      <span class="kw">let</span> t <span class="op">=</span> Math.floor((hi <span class="op">-</span> lo <span class="op">+</span> <span class="num">1</span>) <span class="op">/</span> <span class="num">3</span>);
+      <span class="kw">yield</span>* <span class="fn">ss</span>(lo, hi<span class="op">-</span>t);
+      <span class="kw">yield</span>* <span class="fn">ss</span>(lo<span class="op">+</span>t, hi);
+      <span class="kw">yield</span>* <span class="fn">ss</span>(lo, hi<span class="op">-</span>t);
+    }
+  }
+  <span class="kw">yield</span>* <span class="fn">ss</span>(<span class="num">0</span>, n<span class="op">-</span><span class="num">1</span>);
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    function* ss(lo, hi) {
+                        if (lo >= hi) return;
+                        comps++;
+                        if (arr[lo] > arr[hi]) { [arr[lo], arr[hi]] = [arr[hi], arr[lo]]; swaps++; yield [arr.slice(), lo, hi, swaps, comps]; }
+                        if (hi - lo + 1 > 2) {
+                            let t = Math.floor((hi - lo + 1) / 3);
+                            yield* ss(lo, hi - t); yield* ss(lo + t, hi); yield* ss(lo, hi - t);
+                        }
+                    }
+                    yield* ss(0, n - 1);
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Bitonic Sort',
+                complexity: 'O(log² n)',
+                desc: 'Baseado em redes de ordenação — ótimo para hardware paralelo.',
+                filename: 'bitonic-sort.js',
+                code: `<span class="cm">// Bitonic Sort — rede de comparadores</span>
+<span class="kw">function</span>* <span class="fn">bitonicSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">function</span>* <span class="fn">compare</span>(i, j, dir) {
+    comps<span class="op">++</span>;
+    <span class="kw">if</span> (dir <span class="op">===</span> (arr[i] <span class="op">></span> arr[j])) {
+      [arr[i],arr[j]] <span class="op">=</span> [arr[j],arr[i]]; swaps<span class="op">++</span>;
+      <span class="kw">yield</span> [arr.slice(), i, j, swaps, comps];
+    }
+  }
+  <span class="kw">function</span>* <span class="fn">merge</span>(lo, n, dir) {
+    <span class="kw">if</span> (n <span class="op">></span> <span class="num">1</span>) {
+      <span class="kw">let</span> m <span class="op">=</span> n <span class="op">>></span> <span class="num">1</span>;
+      <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> lo; i <span class="op"><</span> lo<span class="op">+</span>m; i<span class="op">++</span>) <span class="kw">yield</span>* <span class="fn">compare</span>(i, i<span class="op">+</span>m, dir);
+      <span class="kw">yield</span>* <span class="fn">merge</span>(lo, m, dir); <span class="kw">yield</span>* <span class="fn">merge</span>(lo<span class="op">+</span>m, m, dir);
+    }
+  }
+  <span class="kw">function</span>* <span class="fn">sort</span>(lo, n, dir) {
+    <span class="kw">if</span> (n <span class="op">></span> <span class="num">1</span>) {
+      <span class="kw">let</span> m <span class="op">=</span> n <span class="op">>></span> <span class="num">1</span>;
+      <span class="kw">yield</span>* <span class="fn">sort</span>(lo, m, <span class="kw">true</span>); <span class="kw">yield</span>* <span class="fn">sort</span>(lo<span class="op">+</span>m, m, <span class="kw">false</span>);
+      <span class="kw">yield</span>* <span class="fn">merge</span>(lo, n, dir);
+    }
+  }
+  <span class="kw">let</span> p <span class="op">=</span> <span class="num">1</span>; <span class="kw">while</span>(p <span class="op"><</span> n) p <span class="op"><<=</span> <span class="num">1</span>;
+  <span class="kw">let</span> a2 <span class="op">=</span> arr.slice(<span class="num">0</span>, p).map((v,i) <span class="op">=></span> i<span class="op"><</span>n <span class="op">?</span> v <span class="op">:</span> <span class="num">0</span>);
+  <span class="kw">yield</span>* <span class="fn">sort</span>(<span class="num">0</span>, p, <span class="kw">true</span>);
+  <span class="kw">for</span> (<span class="kw">let</span> i<span class="op">=</span><span class="num">0</span>;i<span class="op"><</span>n;i<span class="op">++</span>) arr[i]<span class="op">=</span>a2[i];
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0;
+                    function* compare(i, j, dir) {
+                        comps++;
+                        if (dir === (arr[i] > arr[j])) { [arr[i], arr[j]] = [arr[j], arr[i]]; swaps++; yield [arr.slice(), i, j, swaps, comps]; }
+                    }
+                    function* merge(lo, sz, dir) {
+                        if (sz > 1) {
+                            let m = sz >> 1;
+                            for (let i = lo; i < lo + m; i++) yield* compare(i, i + m, dir);
+                            yield* merge(lo, m, dir); yield* merge(lo + m, m, dir);
+                        }
+                    }
+                    function* sort(lo, sz, dir) {
+                        if (sz > 1) {
+                            let m = sz >> 1;
+                            yield* sort(lo, m, true); yield* sort(lo + m, m, false);
+                            yield* merge(lo, sz, dir);
+                        }
+                    }
+                    let p = 1; while (p < n) p <<= 1;
+                    while (arr.length < p) arr.push(0);
+                    yield* sort(0, p, true);
+                    arr.length = n;
+                    return [arr, swaps, comps];
+                }
+            },
+            {
+                name: 'Bogo Sort',
+                complexity: 'O(n × n!)',
+                desc: '⚠️ Embaralha aleatoriamente até estar ordenado — nunca use em produção!',
+                filename: 'bogo-sort.js',
+                code: `<span class="cm">// Bogo Sort — embaralha até ordenar (⚠️ não use!)</span>
+<span class="kw">function</span>* <span class="fn">bogoSort</span>(arr, n) {
+  <span class="kw">let</span> swaps <span class="op">=</span> <span class="num">0</span>, comps <span class="op">=</span> <span class="num">0</span>, attempts <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">const</span> MAX <span class="op">=</span> <span class="num">500</span>;
+  <span class="kw">function</span> <span class="fn">isSorted</span>() {
+    <span class="kw">for</span>(<span class="kw">let</span> i<span class="op">=</span><span class="num">0</span>;i<span class="op"><</span>n<span class="op">-</span><span class="num">1</span>;i<span class="op">++</span>) { comps<span class="op">++</span>; <span class="kw">if</span>(arr[i]<span class="op">></span>arr[i<span class="op">+</span><span class="num">1</span>]) <span class="kw">return</span> <span class="kw">false</span>; }
+    <span class="kw">return</span> <span class="kw">true</span>;
+  }
+  <span class="kw">while</span> (<span class="op">!</span><span class="fn">isSorted</span>() <span class="op">&&</span> attempts<span class="op">++</span> <span class="op"><</span> MAX) {
+    <span class="kw">for</span>(<span class="kw">let</span> i<span class="op">=</span>n<span class="op">-</span><span class="num">1</span>;i<span class="op">></span><span class="num">0</span>;i<span class="op">--</span>) {
+      <span class="kw">let</span> j <span class="op">=</span> Math.floor(Math.random()<span class="op">*</span>(i<span class="op">+</span><span class="num">1</span>));
+      [arr[i],arr[j]] <span class="op">=</span> [arr[j],arr[i]]; swaps<span class="op">++</span>;
+    }
+    <span class="kw">yield</span> [arr.slice(), <span class="num">0</span>, n<span class="op">-</span><span class="num">1</span>, swaps, comps];
+  }
+  <span class="kw">return</span> [arr, swaps, comps];
+}`,
+                fn: function* (arr, n) {
+                    let swaps = 0, comps = 0, attempts = 0, MAX = 300;
+                    function isSorted() { for (let i = 0; i < n - 1; i++) { comps++; if (arr[i] > arr[i + 1]) return false; } return true; }
+                    while (!isSorted() && attempts++ < MAX) {
+                        for (let i = n - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1));[arr[i], arr[j]] = [arr[j], arr[i]]; swaps++; }
+                        yield [arr.slice(), 0, n - 1, swaps, comps];
+                    }
+                    return [arr, swaps, comps];
+                }
+            }
+        ];
+
+        let currentAlgoIdx = 0;
+        let array = [];
+        let arraySize = 40;
+        let animHandle = null;
+        let isRunning = false;
+        let startTime = 0;
+
+        const canvas = document.getElementById('vizCanvas');
+        const ctx = canvas.getContext('2d');
+        const algoList = document.getElementById('algoList');
+        const codeBlock = document.getElementById('codeBlock');
+        const codeFilename = document.getElementById('codeFilename');
+        const algoNameDisplay = document.getElementById('algoNameDisplay');
+        const algoDesc = document.getElementById('algoDesc');
+        const statComps = document.getElementById('statComps');
+        const statSwaps = document.getElementById('statSwaps');
+        const statTime = document.getElementById('statTime');
+        const statStatus = document.getElementById('statStatus');
+
+        function resizeCanvas() {
+            const wrap = document.getElementById('canvas-wrap');
+            canvas.width = wrap.offsetWidth;
+            canvas.height = wrap.offsetHeight;
+        }
+
+        function generateArray(n) {
+            array = [];
+            for (let i = 1; i <= n; i++) array.push(i);
+            shuffle(array);
+        }
+
+        function shuffle(a) {
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+        }
+
+        function drawArray(arr, hi1 = -1, hi2 = -1, done = false) {
+            resizeCanvas();
+            const W = canvas.width, H = canvas.height;
+            const n = arr.length;
+            const bw = W / n;
+            const max = Math.max(...arr);
+            ctx.clearRect(0, 0, W, H);
+
+            for (let i = 0; i < n; i++) {
+                const h = (arr[i] / max) * (H - 4);
+                const x = i * bw;
+                const y = H - h;
+
+                if (done) {
+                    ctx.fillStyle = '#56f7a3';
+                } else if (i === hi1) {
+                    ctx.fillStyle = '#f75674';
+                } else if (i === hi2) {
+                    ctx.fillStyle = '#f7a356';
+                } else {
+                    const ratio = arr[i] / max;
+                    ctx.fillStyle = `hsl(${220 + ratio * 80}, 70%, ${45 + ratio * 20}%)`;
+                }
+
+                ctx.fillRect(x + 0.5, y, Math.max(bw - 1, 1), h);
+            }
+        }
+
+        function buildAlgoList() {
+            algoList.innerHTML = '';
+            ALGORITHMS.forEach((algo, idx) => {
+                const li = document.createElement('li');
+                const btn = document.createElement('button');
+                btn.className = 'algo-btn' + (idx === currentAlgoIdx ? ' active' : '');
+                btn.innerHTML = `${algo.name}<span class="complexity">${algo.complexity}</span>`;
+                btn.onclick = () => selectAlgo(idx);
+                li.appendChild(btn);
+                algoList.appendChild(li);
+            });
+        }
+
+        function selectAlgo(idx) {
+            stopSort();
+            currentAlgoIdx = idx;
+            document.querySelectorAll('.algo-btn').forEach((b, i) => {
+                b.classList.toggle('active', i === idx);
+            });
+            const algo = ALGORITHMS[idx];
+            algoNameDisplay.textContent = algo.name;
+            algoDesc.textContent = algo.desc;
+            codeFilename.textContent = algo.filename || algo.name.toLowerCase().replace(/ /g, '-') + '.js';
+            codeBlock.innerHTML = algo.code || `<span class="cm">// código customizado</span>`;
+            statComps.textContent = '0';
+            statSwaps.textContent = '0';
+            statTime.textContent = '0ms';
+            statStatus.textContent = 'aguardando';
+            statStatus.style.color = 'var(--muted)';
+            generateArray(arraySize);
+            drawArray(array);
+        }
+
+        function stopSort() {
+            if (animHandle) { clearTimeout(animHandle); animHandle = null; }
+            isRunning = false;
+            document.getElementById('btnPlay').disabled = false;
+            document.getElementById('btnStop').disabled = true;
+        }
+
+        async function runSort() {
+            if (isRunning) return;
+            isRunning = true;
+            document.getElementById('btnPlay').disabled = true;
+            document.getElementById('btnStop').disabled = false;
+            statStatus.textContent = 'executando';
+            statStatus.style.color = 'var(--accent3)';
+            startTime = performance.now();
+
+            const algo = ALGORITHMS[currentAlgoIdx];
+            const arr = array.slice();
+            const n = arr.length;
+            const gen = algo.fn(arr, n);
+            const speedSlider = document.getElementById('speedSlider');
+
+            function step() {
+                if (!isRunning) return;
+                const delay = Math.max(1, 101 - parseInt(speedSlider.value));
+                const result = gen.next();
+
+                if (result.done) {
+                    const elapsed = Math.round(performance.now() - startTime);
+                    statTime.textContent = elapsed + 'ms';
+                    statStatus.textContent = 'concluído ✓';
+                    statStatus.style.color = 'var(--green)';
+                    array = arr;
+                    drawArray(arr, -1, -1, true);
+                    playDone();
+                    stopSort();
+                    return;
+                }
+
+                const [state, i, j, swaps, comps] = result.value;
+                array = state;
+                drawArray(state, i, j);
+                statComps.textContent = comps;
+                statSwaps.textContent = swaps;
+                statTime.textContent = Math.round(performance.now() - startTime) + 'ms';
+
+                const freq = noteFromValue(state[Math.max(0, i)] || 1, n);
+                playAtariBeep(freq, 0.03, 'square');
+
+                animHandle = setTimeout(step, delay);
+            }
+
+            step();
+        }
+
+        document.getElementById('btnPlay').addEventListener('click', () => { initAudio(); runSort(); });
+        document.getElementById('btnStop').addEventListener('click', () => {
+            stopSort();
+            statStatus.textContent = 'parado';
+            statStatus.style.color = 'var(--red)';
+        });
+
+        document.getElementById('btnReset').addEventListener('click', () => {
+            stopSort();
+            generateArray(arraySize);
+            drawArray(array);
+            statComps.textContent = '0'; statSwaps.textContent = '0';
+            statTime.textContent = '0ms'; statStatus.textContent = 'aguardando';
+            statStatus.style.color = 'var(--muted)';
+        });
+
+        document.getElementById('btnShuffle').addEventListener('click', () => {
+            stopSort();
+            shuffle(array);
+            drawArray(array);
+        });
+
+        const sizeSlider = document.getElementById('sizeSlider');
+        const sizeVal = document.getElementById('sizeVal');
+        sizeSlider.addEventListener('input', () => {
+            arraySize = parseInt(sizeSlider.value);
+            sizeVal.textContent = arraySize;
+            stopSort();
+            generateArray(arraySize);
+            drawArray(array);
+        });
+
+        document.getElementById('openAddModal').addEventListener('click', () => {
+            document.getElementById('modalOverlay').classList.add('open');
+        });
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('modalOverlay').classList.remove('open');
+        });
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('modalOverlay'))
+                document.getElementById('modalOverlay').classList.remove('open');
+        });
+
+        document.getElementById('saveAlgo').addEventListener('click', () => {
+            const name = document.getElementById('newName').value.trim();
+            const complexity = document.getElementById('newComplexity').value.trim() || 'O(?)';
+            const desc = document.getElementById('newDesc').value.trim() || 'Algoritmo customizado.';
+            const codeStr = document.getElementById('newCode').value.trim();
+
+            if (!name || !codeStr) {
+                alert('Preencha o nome e o código!'); return;
+            }
+
+            let fn;
+            try {
+                fn = new Function('arr', 'n', `
+      ${codeStr}
+      const fnName = Object.keys(this).find(k => typeof this[k] === 'function') || 'mySort';
+      return mySort ? mySort(arr, n) : (function*(){})();
+    `);
+                const fnMatch = codeStr.match(/function\*\s+(\w+)/);
+                if (fnMatch) {
+                    fn = new Function('return ' + codeStr + '\nreturn ' + fnMatch[1])();
+                }
+            } catch (e) {
+                alert('Erro no código: ' + e.message); return;
+            }
+
+            const highlighted = codeStr
+                .replace(/\b(function|return|yield|let|const|var|if|else|while|for|of|break|continue|new|true|false)\b/g, '<span class="kw">$1</span>')
+                .replace(/\/\/.*/g, '<span class="cm">$&</span>')
+                .replace(/\b(\d+(\.\d+)?)\b/g, '<span class="num">$1</span>');
+
+            ALGORITHMS.push({
+                name, complexity, desc,
+                filename: name.toLowerCase().replace(/\s+/g, '-') + '.js',
+                code: highlighted,
+                fn: fn || function* (arr, n) { return [arr, 0, 0]; }
+            });
+
+            buildAlgoList();
+            document.getElementById('modalOverlay').classList.remove('open');
+            selectAlgo(ALGORITHMS.length - 1);
+            document.getElementById('newName').value = '';
+            document.getElementById('newComplexity').value = '';
+            document.getElementById('newDesc').value = '';
+            document.getElementById('newCode').value = '';
+        });
+
+        window.addEventListener('resize', () => drawArray(array));
+
+        buildAlgoList();
+        selectAlgo(0);
+    </script>
+</body>
+
+</html>
